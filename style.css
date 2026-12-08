@@ -148,3 +148,28 @@ input.answer:focus { outline: none; border-color: var(--gold); }
 .preview { background: #fff3cd; border: 1px solid var(--gold); border-radius: 10px; padding: 6px 10px; font-size: .85rem; text-align: center; margin-bottom: 8px; }
 
 .restnote { margin-top: 12px; background: #fff6df; border: 1px solid var(--gold-l); border-left: 5px solid var(--gold); border-radius: 14px; padding: 10px 12px; font-size: .95rem; line-height: 1.4; box-shadow: var(--shadow); }
+
+/* Weihnachts-Finale */
+#confetti { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 8; }
+.btn.glow { animation: glow 1.4s ease-in-out infinite alternate; }
+.finale-teaser { text-align: center; margin-top: 16px; padding-top: 12px; border-top: 1px dashed var(--gold-l); }
+.finale-teaser .big { font-size: 1.25rem; font-weight: 900; color: var(--rose); margin: 0 0 2px; }
+.finale-teaser p { margin: 4px 0; }
+.finale-banner { display: flex; align-items: center; gap: 12px; width: 100%; margin-top: 10px; padding: 12px 14px; border-radius: 18px; border: 2px solid var(--gold); background: linear-gradient(135deg, #fff7e3, #f3d99f); box-shadow: var(--shadow); font: inherit; color: var(--brown); text-align: left; cursor: pointer; animation: glow 1.6s ease-in-out infinite alternate; }
+.finale-banner .fb-em { font-size: 2rem; }
+.finale-banner small { color: var(--muted); }
+.finale-banner .fb-go { margin-left: auto; font-size: 1.8rem; color: var(--gold-d); font-weight: 900; }
+h1.finale-h { font-size: 2.9rem; margin-top: 14px; }
+.finale-sub { font-weight: 900; color: var(--brown); font-size: 1.1rem; }
+.letter { position: relative; background: #fffdf6 repeating-linear-gradient(180deg, transparent 0 31px, rgba(201,151,63,.14) 31px 32px); border: 1px solid var(--gold-l); padding: 26px 22px 20px; font-size: 1.06rem; line-height: 1.6; transform: rotate(-.6deg); }
+.letter p { margin: 0 0 12px; }
+.letter .anrede { font-family: 'Great Vibes', cursive; font-size: 2.1rem; color: var(--rose); line-height: 1.1; }
+.letter .gruss { margin-top: 18px; font-weight: 700; }
+.letter .sig { font-family: 'Great Vibes', cursive; font-size: 2.3rem; color: var(--rose); line-height: 1; margin: 0; }
+.letter .seal { position: absolute; top: -14px; right: 18px; width: 40px; height: 40px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, #d9675f, var(--rose)); color: #fff3e0; display: flex; align-items: center; justify-content: center; font-size: 1.1rem; box-shadow: 0 3px 8px rgba(120,40,30,.35); }
+.recap { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 6px; }
+.recap .rc { display: flex; align-items: center; gap: 6px; background: #fff; border: 1px solid var(--gold-l); border-radius: 12px; padding: 6px 8px; font: inherit; color: var(--ink); text-align: left; cursor: pointer; min-height: 44px; }
+.recap .rc.open { opacity: .55; }
+.recap .rn { font-family: 'Great Vibes', cursive; color: var(--rose); font-size: 1.5rem; line-height: 1; min-width: 1.4em; text-align: center; }
+.recap .rs { font-size: 1.25rem; }
+.recap .rt { min-width: 0; overflow-wrap: anywhere; hyphens: auto; font-size: .8rem; font-weight: 700; line-height: 1.2; }

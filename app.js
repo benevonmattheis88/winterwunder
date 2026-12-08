@@ -99,6 +99,7 @@
     var kid = h[0]; var day = parseInt(h[1], 10);
     if (!KIDS[kid]) { kid = sget('ak-kid'); if (KIDS[kid] && !h[0]) { location.replace('#' + kid); return; } return home(); }
     sset('ak-kid', kid);
+    if (h[1] === 'finale') return finale(kid);
     if (day >= 1 && day <= 24) return dayView(kid, day);
     calendar(kid);
   }
@@ -143,6 +144,8 @@
         location.hash = kid + '/' + day;
       } }, inner));
     });
+    var fin = getSolved(kid, 24);
+    if (fin && fin.fin) app.appendChild(el('button', { class: 'finale-banner', onclick: function () { location.hash = kid + '/finale'; } }, '<span class="fb-em">🎁</span><span><b>Dein Weihnachts-Finale</b><br><small>Rückblick und ein Brief von Papa</small></span><span class="fb-go">›</span>'));
     app.appendChild(g);
     if (kid === 'emma') app.appendChild(el('div', null, REST_NOTE));
     if (preview) app.appendChild(el('p', { class: 'foot' }, '<button class="link" id="reset">Gelöste Türchen auf diesem Gerät zurücksetzen</button>'));
@@ -224,7 +227,11 @@
       }
       card.appendChild(lg);
     }
-    card.appendChild(el('div', { class: 'row' }, '')).appendChild(el('button', { class: 'btn block', onclick: function () { location.hash = kid; } }, 'Zurück zum Kalender'));
+    if (day === 24 && res.fin) {
+      card.appendChild(el('div', { class: 'finale-teaser' }, '<p class="big">🎄 Das war das letzte Türchen!</p><p>Da wartet noch eine Überraschung auf dich …</p>'));
+      card.appendChild(el('div', { class: 'row' }, '')).appendChild(el('button', { class: 'btn block glow', onclick: function () { location.hash = kid + '/finale'; } }, '🎁 Weihnachts-Finale öffnen'));
+    }
+    card.appendChild(el('div', { class: 'row' }, '')).appendChild(el('button', { class: 'btn block' + (day === 24 && res.fin ? ' ghost' : ''), onclick: function () { location.hash = kid; } }, 'Zurück zum Kalender'));
     if (fresh) burst();
   }
   function burst() {
@@ -236,6 +243,80 @@
       b.style.setProperty('--dy', (Math.random() * 360 - 200) + 'px');
       document.body.appendChild(b); (function (x) { setTimeout(function () { x.remove(); }, 1500); })(b);
     }
+  }
+
+  // ---------- Weihnachts-Finale ----------
+  function esc(x) { return String(x).replace(/[&<>"]/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]; }); }
+  function finale(kid) {
+    var last = getSolved(kid, 24);
+    if (!last || !last.fin) { location.replace('#' + kid); return; }
+    var f = last.fin, tasks = window.AK_DATA[kid];
+    app.innerHTML = '';
+    var pb = previewBar(); if (pb) app.appendChild(pb);
+    var top = el('div', { class: 'topbar' });
+    top.appendChild(el('button', { class: 'link', onclick: function () { location.hash = kid; } }, '← Kalender'));
+    var done = 0; for (var d = 1; d <= 24; d++) if (getSolved(kid, d)) done++;
+    top.appendChild(el('span', { class: 'pill' }, done + ' von 24 gelöst'));
+    app.appendChild(top);
+    app.appendChild(el('h1', { class: 'script finale-h' }, 'Frohe Weihnachten, ' + KIDS[kid].name + '!'));
+    app.appendChild(el('p', { class: 'sub finale-sub' }, esc(f.sub || '')));
+    app.appendChild(el('div', { class: 'hero' }, SNOWMAN));
+
+    // Brief von Papa
+    var letter = el('div', { class: 'card letter' });
+    letter.innerHTML = '<div class="seal">❤</div><p class="anrede">' + esc(f.anrede) + '</p>' +
+      (f.text || []).map(function (p) { return '<p>' + esc(p) + '</p>'; }).join('') +
+      '<p class="gruss">' + esc(f.gruss) + '</p><p class="sig">' + esc(f.name) + '</p>';
+    app.appendChild(letter);
+
+    // Rückblick
+    var rv = el('div', { class: 'card' });
+    rv.appendChild(el('h2', null, '✨ Deine 24 Tage'));
+    rv.appendChild(el('p', { class: 'sub', style: 'text-align:left;margin:2px 0 8px' }, done === 24 ? 'Alle 24 Rätsel gelöst. Unglaublich!' : done + ' von 24 Rätseln gelöst. Super gemacht!'));
+    var list = el('div', { class: 'recap' });
+    tasks.forEach(function (t) {
+      var s = getSolved(kid, t.day);
+      list.appendChild(el('button', { class: 'rc' + (s ? '' : ' open'), onclick: function () { location.hash = kid + '/' + t.day; } },
+        '<span class="rn">' + t.day + '</span><span class="rs">' + (s ? s.sym : '🎄') + '</span><span class="rt">' + esc(t.title) + '</span>'));
+    });
+    rv.appendChild(list);
+    app.appendChild(rv);
+
+    var again = el('button', { class: 'btn block', onclick: function () { confetti(); } }, '🎉 Nochmal feiern');
+    var row = el('div', { class: 'row' }); row.appendChild(again); app.appendChild(row);
+    confetti();
+  }
+  function confetti() {
+    var old = document.getElementById('confetti'); if (old) old.remove();
+    var reduce = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var cv = el('canvas', { id: 'confetti', 'aria-hidden': 'true' }); document.body.appendChild(cv);
+    var ctx = cv.getContext('2d'), dpr = Math.min(window.devicePixelRatio || 1, 2), W, H;
+    function size() { W = window.innerWidth; H = window.innerHeight; cv.width = W * dpr; cv.height = H * dpr; ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+    size(); window.addEventListener('resize', size);
+    var cols = ['#c9973f', '#e9c97f', '#a5443f', '#d9675f', '#ffffff', '#4f8a4b', '#f1d58f'];
+    var P = [], n = reduce ? 50 : 170;
+    for (var i = 0; i < n; i++) {
+      var kind = Math.random() < .22 ? 'flake' : (Math.random() < .5 ? 'rect' : 'circ');
+      P.push({ x: W / 2 + (Math.random() - .5) * 60, y: H * .35, vx: (Math.random() - .5) * 13, vy: -6 - Math.random() * 10,
+        r: 4 + Math.random() * 5, a: Math.random() * 6, va: (Math.random() - .5) * .3, c: cols[i % cols.length], k: kind, w: Math.random() * 6 });
+    }
+    for (i = 0; i < (reduce ? 10 : 50); i++) P.push({ x: Math.random() * W, y: -20 - Math.random() * H, vx: 0, vy: 1 + Math.random() * 1.5, r: 5 + Math.random() * 5, a: 0, va: .02, c: '#ffffff', k: 'flake', w: Math.random() * 6 });
+    var t0 = performance.now(), dur = reduce ? 3000 : 7000;
+    (function loop(now) {
+      if (!cv.isConnected) return;
+      var el2 = now - t0; ctx.clearRect(0, 0, W, H);
+      ctx.globalAlpha = el2 > dur - 1200 ? Math.max(0, (dur - el2) / 1200) : 1;
+      P.forEach(function (p) {
+        p.vy += p.k === 'flake' ? .015 : .22; p.vx *= .985; if (p.k === 'flake') p.vy = Math.min(p.vy, 2.2);
+        p.w += .05; p.x += p.vx + (p.k === 'flake' ? Math.sin(p.w) * .6 : 0); p.y += p.vy; p.a += p.va;
+        ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.a); ctx.fillStyle = p.c;
+        if (p.k === 'rect') { ctx.scale(1, Math.abs(Math.cos(p.w * 2)) + .2); ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); }
+        else if (p.k === 'circ') { ctx.beginPath(); ctx.arc(0, 0, p.r * .6, 0, 7); ctx.fill(); }
+        else { ctx.font = (p.r * 3) + 'px sans-serif'; ctx.textAlign = 'center'; ctx.shadowColor = 'rgba(200,160,90,.7)'; ctx.shadowBlur = 4; ctx.fillText('❄', 0, 0); }
+        ctx.restore();
+      });
+      if (el2 < dur) requestAnimationFrame(loop); else { window.removeEventListener('resize', size); cv.remove(); }
+    })(t0);
   }
 
   // ---------- Timer-Verwaltung ----------
